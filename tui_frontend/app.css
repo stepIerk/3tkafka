@@ -1,0 +1,157 @@
+/* tui_frontend/app.css */
+
+Screen {
+    background: $panel;
+}
+
+/* ---------------- HEADER ---------------- */
+
+Header {
+    dock: top;
+    height: 3;
+    background: $primary;
+    color: $text;
+    text-style: bold;
+    content-align: center middle;
+    layer: top;
+    width: 100%;
+}
+
+Footer {
+    dock: bottom;
+    height: 1;
+}
+
+#status-bar {
+    background: $primary-darken-1;
+    color: $text;
+    text-style: bold;
+    content-align: center middle;
+    height: 1;
+    dock: bottom;
+}
+
+/* ---------------- START SCREEN ---------------- */
+
+#start-screen {
+    layout: vertical;
+    align-horizontal: center;
+    align-vertical: middle;
+
+    width: 100%;
+    height: 100%;
+}
+
+#title {
+    width: 100%;
+    text-align: center;
+
+    margin-top: 2;
+    margin-bottom: 2;
+
+    text-style: bold;
+    color: $accent;
+}
+
+#start-game-button {
+    margin-top: 2;
+    width: 26;
+}
+
+/* ---------------- GAME CONTAINER ---------------- */
+
+#game-container {
+    width: 100%;
+    height: 100%;
+
+    align-horizontal: center;
+    align-vertical: middle;
+}
+
+#board {
+    width: 33;
+    height: 15;
+
+    grid-size: 3 3;
+    grid-gutter: 1;
+
+    border: thick $primary;
+    background: $surface;
+
+    padding: 1 2;
+}
+
+/* ---------------- BOARD ---------------- */
+
+.board-button {
+    width: 100%;
+    height: 100%;
+
+    background: $primary-lighten-2;
+    border: tall $background;
+
+    text-style: bold;
+    color: $text;
+}
+
+.board-button:hover {
+    background: $primary-lighten-1;
+    border: tall $primary-darken-1;
+}
+
+.board-button.player-X {
+    color: #FF5533;
+    text-style: bold;
+    background: $surface-darken-2;
+}
+
+.board-button.player-O {
+    color: #4499FF;
+    text-style: bold;
+    background: $surface-darken-2;
+}
+
+/* ---------------- NOTIFICATIONS ---------------- */
+
+#notification {
+    dock: top;
+    height: 3;
+
+    content-align: center middle;
+
+    layer: top;
+    display: none;
+}
+
+#notification.info {
+    background: $primary;
+    color: $text;
+}
+
+#notification.error {
+    background: $error;
+    color: $text;
+}
+
+/* ---------------- GAME OVER DIALOG ---------------- */
+
+#game-over-dialog {
+    align: center middle;
+
+    grid-size: 1;
+    grid-rows: 1fr 1fr 1fr;
+
+    padding: 0 1;
+
+    width: 50;
+    height: 10;
+
+    border: heavy $primary;
+    background: $surface;
+}
+
+#game-over-message {
+    text-align: center;
+    width: 100%;
+    margin-top: 1;
+}

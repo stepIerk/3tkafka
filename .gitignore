@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+## End of Python ##
+
+# Editor/IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+# End Editor/IDE #
+
+# Logs
+*.log
+# End Logs #
+
+# OS generated files
+.DS_Store
+.Trashes
+thumbs.db
+# End OS generated files #
+
+# Environment variables
+.env
+# End Environment variables #
+
+# Database files
+*.db
+# End Database files #
+
+# Textual specific (if any build artifacts outside __pycache__)
+.textualize/
+# End Textual specific #
