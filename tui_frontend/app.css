@@ -1,7 +1,8 @@
-/* tui_frontend/app.css */
+
 
 Screen {
     background: $panel;
+    content-align: center middle;
 }
 
 /* ---------------- HEADER ---------------- */

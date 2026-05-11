@@ -58,15 +58,35 @@ async def consume_and_save():
 
 async def main():
     logger.info("Starting History Service...")
-    # Инициализируем базу данных перед запуском консьюмера
+    
+    # Инициализируем базу данных
     await database.init_db()
-    # Запускаем консьюмер
-    await consume_and_save()
+
+    loop = asyncio.get_running_loop()
+    consumer_task = loop.create_task(consume_and_save())
+
+    shutdown_event = asyncio.Event()
+
+    def signal_handler():
+        logger.info("Shutdown signal received.")
+        shutdown_event.set()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, signal_handler)
+    
+    logger.info("Press Ctrl+C to stop the service.")
+
+    try:
+        await shutdown_event.wait()
+    finally:
+        logger.info("Shutting down History Service...")
+        consumer_task.cancel()
+        await asyncio.gather(consumer_task, return_exceptions=True)
+        # Закрываем соединение с БД при выходе
+        await database.close_db()
+        logger.info("History Service stopped.")
+
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        logger.info("History Service stopped by user.")
-    except Exception as e:
-        logger.critical(f"History Service failed to run: {e}", exc_info=True)
+    import signal
+    asyncio.run(main())

@@ -166,71 +166,52 @@ async def handle_make_move(command: dict):
 
 # --- FastAPI приложение ---
 
-app = FastAPI(title="Tic-Tac-Toe Logic Service")
-
-@app.on_event("startup")
-async def startup_event():
-    """Выполняется при старте приложения: подключается к Kafka."""
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Контекстный менеджер для управления жизненным циклом приложения.
+    Отвечает за запуск и остановку Kafka-клиентов.
+    """
     global kafka_producer, kafka_consumer, consumer_task
-    
     logger.info("Starting up Logic Service...")
-    
-    kafka_ready = False
-    for i in range(5): # 5 попыток подключения
-        try:
-            logger.info(f"Connecting to Kafka (attempt {i+1}/5)...")
-            kafka_producer = AIOKafkaProducer(
-                bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
-                request_timeout_ms=5000
-            )
-            await kafka_producer.start()
-            
-            kafka_consumer = AIOKafkaConsumer(
-                config.GAME_COMMANDS_TOPIC,
-                bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
-                group_id=config.LOGIC_SERVICE_GROUP_ID,
-                auto_offset_reset='earliest',
-                request_timeout_ms=5000
-            )
-            
-            logger.info("Kafka connection successful.")
-            kafka_ready = True
-            break
-        except Exception as e:
-            logger.warning(f"Kafka connection failed: {e}. Retrying in 5 seconds...")
-            if kafka_producer:
-                try:
-                    await kafka_producer.stop()
-                except Exception:
-                    pass
-            await asyncio.sleep(5)
 
-    if not kafka_ready:
-        logger.critical("Could not connect to Kafka after several attempts. Application will not start correctly.")
-        # Лучше просто залогировать и позволить uvicorn запуститься, 
-        # чтобы можно было увидеть ошибку через HTTP, а не падать молча.
-        return
+    # Запуск Kafka Producer
+    kafka_producer = AIOKafkaProducer(
+        bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS
+    )
+    await kafka_producer.start()
 
+    # Запуск Kafka Consumer
+    kafka_consumer = AIOKafkaConsumer(
+        config.GAME_COMMANDS_TOPIC,
+        bootstrap_servers=config.KAFKA_BOOTSTRAP_SERVERS,
+        group_id=config.LOGIC_SERVICE_GROUP_ID,
+        auto_offset_reset='earliest'
+    )
+    # Запускаем консьюмера в фоновой задаче
     consumer_task = asyncio.create_task(consume_commands())
-    logger.info("Logic Service started successfully with Kafka connection.")
 
-@app.on_event("shutdown")
-async def shutdown_event():
-    """Выполняется при остановке приложения: отключается от Kafka."""
-    global consumer_task
-    logger.info("Shutting down Logic Service...")
+    logger.info("Logic Service started successfully with Kafka connection.")
     
+    yield  # Приложение работает
+
+    # Код после yield выполняется при остановке приложения
+    logger.info("Shutting down Logic Service...")
     if consumer_task:
         consumer_task.cancel()
-        try:
-            await consumer_task
-        except asyncio.CancelledError:
-            logger.info("Consumer task successfully cancelled.")
+        await asyncio.gather(consumer_task, return_exceptions=True)
 
     if kafka_producer:
         await kafka_producer.stop()
     
+    # Консьюмер останавливается сам в блоке finally функции consume_commands
+    
     logger.info("Logic Service shut down successfully.")
+
+
+# --- FastAPI приложение ---
+
+app = FastAPI(title="Tic-Tac-Toe Logic Service", lifespan=lifespan)
 
 
 class CreateGameRequest(BaseModel):

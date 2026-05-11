@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Настройки подключения к Kafka
-KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:29092")
+KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:29092")
 
 # Названия топиков Kafka
 GAME_COMMANDS_TOPIC = "game-commands"
@@ -26,4 +26,4 @@ if not GROQ_API_KEY:
     print("WARNING: GROQ_API_KEY environment variable not set. Bot will use random moves.")
 
 # Модель Groq для использования
-GROQ_MODEL = "llama3-70b-8192"
+GROQ_MODEL = "qwen/qwen3-32b"

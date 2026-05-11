@@ -1,4 +1,4 @@
-# tui_frontend/app.py
+
 import asyncio
 import logging
 from textual.app import App, ComposeResult

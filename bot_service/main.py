@@ -159,11 +159,30 @@ async def consume_events():
 
 async def main():
     logger.info("Starting Bot Service...")
-    # Запускаем консьюмер в бесконечном цикле
-    await consume_events()
+    
+    loop = asyncio.get_running_loop()
+    consumer_task = loop.create_task(consume_events())
+
+    shutdown_event = asyncio.Event()
+
+    def signal_handler():
+        logger.info("Shutdown signal received.")
+        shutdown_event.set()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, signal_handler)
+    
+    logger.info("Press Ctrl+C to stop the service.")
+
+    try:
+        await shutdown_event.wait()
+    finally:
+        logger.info("Shutting down Bot Service...")
+        consumer_task.cancel()
+        # Ждем завершения задачи консьюмера, чтобы выполнился блок finally
+        await asyncio.gather(consumer_task, return_exceptions=True)
+        logger.info("Bot Service stopped.")
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        logger.info("Bot Service stopped by user.")
+    import signal
+    asyncio.run(main())
